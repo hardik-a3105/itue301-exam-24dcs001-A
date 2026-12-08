@@ -28,10 +28,10 @@ Main JS bundle from `npm run build`, before and after adding `React.lazy` for Ag
 
 | Build | Main JS bundle | Gzip | Separate AgentPanel chunk |
 |---|---|---|---|
-| Before lazy loading (static import) | 180.90 kB | 58.57 kB | none |
-| After lazy loading (`React.lazy` + `Suspense`) | 181.66 kB | 59.00 kB | `AgentPanel-*.js`, 0.39 kB |
+| Before lazy loading (static import) | 182.94 kB | 59.07 kB | none |
+| After lazy loading (`React.lazy` + `Suspense`) | 181.73 kB | 59.03 kB | `AgentPanel-BjRvzLJ0.js`, 2.41 kB (gzip 1.10 kB) |
 
-AgentPanel is only a placeholder right now, so the saving is tiny. Re-run both builds once the panel has real code and update this table with your own numbers.
+Measured on 2026-12-08 using the same functional Agent Panel in both builds. Only its import was changed temporarily; the lazy import was restored and the final production build rerun. Main JS is 1.21 kB smaller; total JS is slightly larger because code splitting adds loading overhead, but agent tools are deferred until needed.
 
 Screenshots to add (put them in `/docs` and link here):
 1. `npm run build` output showing the `AgentPanel-*.js` chunk.
