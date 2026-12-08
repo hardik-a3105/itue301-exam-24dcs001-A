@@ -1,31 +1,35 @@
-# SwiftParcel — ITUE301 Practical Examination
+﻿# SwiftParcel
 
-**Roll number:** 24DCS001 · **Batch:** A
+**ITUE301 Exam | Roll: 24DCS001 | Batch: A**
 
-Courier booking and tracking platform built with React, Vite, Express and MongoDB.
+A courier booking and tracking app built with React, Vite, Express and MongoDB. Customers book and track parcels, agents update deliveries, and admins view users and manage hubs.
 
-## Repository structure
+## Project folders
 
-- [frontend/](./frontend): React pages, reusable parcel cards, role-based routing and lazy-loaded agent/admin tools.
-- [backend/](./backend): REST API, JWT authentication, Mongoose models, cache and asynchronous notifications.
-- [.env.example](./.env.example): environment variable reference; each application also has its own example.
+- [frontend/](./frontend) - React application
+- [backend/](./backend) - Express API and MongoDB models
+- [.env.example](./.env.example) - Environment variable reference
 
-## Run locally
+## How to run
 
-Prerequisites: Node.js 18+ (Node.js 24 used for verification), npm, and MongoDB running locally or an Atlas connection URI.
+Install Node.js 18+ and start MongoDB, or use a MongoDB Atlas connection.
 
-From the repository root, open a PowerShell terminal:
+**Backend** - run from the project root:
 
 ```powershell
 cd backend
 npm install
 Copy-Item .env.example .env
-# Edit .env: set MONGO_URI and replace JWT_SECRET with a long random secret.
+```
+
+Set `MONGO_URI` and a random `JWT_SECRET` in `backend/.env`, then run:
+
+```powershell
 npm run seed
 npm start
 ```
 
-In a second terminal from the repository root:
+**Frontend** - open another terminal at the project root:
 
 ```powershell
 cd frontend
@@ -34,70 +38,42 @@ Copy-Item .env.example .env
 npm run dev
 ```
 
-- Frontend: http://localhost:5173
-- API base: http://localhost:5000/api/v1
-- Health: http://localhost:5000/api/v1/health
-- Use `127.0.0.1` in the local MongoDB URI. Set `CLIENT_URL` to the frontend origin; multiple origins are comma-separated.
-- Never commit actual environment files or credentials. Demo accounts are for local examination use only.
+Frontend: http://localhost:5173  
+API: http://localhost:5000/api/v1
 
-| Role | Email | Password | Landing page |
-|---|---|---|---|
-| Customer | customer@swiftparcel.com | Customer@123 | `/my-parcels` |
-| Agent | agent@swiftparcel.com | Agent@123 | `/agent` |
-| Admin | admin@swiftparcel.com | Admin@123 | `/admin` |
+Set `VITE_API_URL` to the API address and `CLIENT_URL` to the frontend origin. Do not commit actual `.env` files.
 
-The seed script creates four hubs, including a non-operational hub, and creates demo accounts directly in MongoDB. Public registration always creates customers.
+### Demo accounts
 
-## Features and API
-
-Customers book parcels, see a live price estimate, filter their parcels and cancel booked shipments. Agents manage parcels and hubs on separate pages. Admins see live totals, view parcels and registered users, and manage hubs. Admins cannot book customer shipments or advance parcel status (agent-only).
-
-Charge: `Math.round((50 + 20 * weightKg) * (serviceType === 'express' ? 1.5 : 1))`. A 2 kg express parcel costs ₹135; the server ignores client-supplied charge values.
-
-| Method | Endpoint under `/api/v1` | Access |
+| Role | Email | Password |
 |---|---|---|
-| POST | `/auth/register` | Public |
-| POST | `/auth/login` | Public |
-| GET | `/auth/me` | Authenticated |
-| GET | `/hubs` | Public |
-| PATCH | `/hubs/:id` | Agent/admin |
-| POST | `/parcels` | Customer |
-| GET | `/parcels/my` | Customer |
-| PATCH | `/parcels/:id/cancel` | Customer owner, booked only |
-| PATCH | `/parcels/:id/status` | Agent, next status only |
-| GET | `/parcels` | Agent/admin |
-| GET | `/parcels/track/:trackingId` | Public |
-| GET | `/admin/summary` | Admin |
-| GET | `/admin/users` | Admin |
-| GET | `/health` | Public |
+| Customer | customer@swiftparcel.com | Customer@123 |
+| Agent | agent@swiftparcel.com | Agent@123 |
+| Admin | admin@swiftparcel.com | Admin@123 |
 
-JWTs carry `id` and `role`, expire in one hour, and are sent as `Authorization: Bearer <token>`. Passwords use bcrypt and are excluded from responses. Request logging is global; protected routes use `authGuard`, role restrictions use `authorize`, validation precedes controller database access, and JSON 404/error handlers are last.
-
-The exact MongoDB collections are `Customer`, `Hub` and `Parcel`, all with timestamps and schema validation. Parcel has a unique tracking ID and compound index `{ customerId: 1, createdAt: -1 }`. Status changes and cancellations use conditional atomic updates to prevent stale writes.
+The seed script creates these accounts and four hubs, including one non-operational hub. Public registration always creates a customer.
 
 ## Richardson Maturity Model
 
-**Level 2:** the API uses resource-oriented URLs, HTTP methods (GET/POST/PATCH), and meaningful HTTP status codes.
-It does not reach Level 3 because responses do not supply HATEOAS links describing available next actions.
+**Level 2:** the API uses resource URLs, HTTP methods such as GET, POST and PATCH, and appropriate status codes.  
+It is not Level 3 because responses do not include HATEOAS links for the next available actions.
 
-## Bundle-size measurements — Task 2
+## Bundle-size comparison
 
-Measured with `npm run build` on 2026-12-08 against the final UI. Temporarily changed only the AgentPanel import to static, built, restored `React.lazy` and rebuilt.
+Measured using `npm run build` on the same UI, first with a static AgentPanel import and then with `React.lazy` and `Suspense` restored.
 
-| Build | Main JS | Main gzip | Separate AgentPanel chunk |
+| Build | Main JS | Gzip | Separate AgentPanel chunk |
 |---|---:|---:|---|
-| Before: static AgentPanel import | 186.89 kB | 60.21 kB | None |
-| After: React.lazy + Suspense | 183.52 kB | 59.49 kB | 3.60 kB (gzip 1.58 kB) |
+| Before lazy loading | 186.89 kB | 60.21 kB | None |
+| After lazy loading | 183.52 kB | 59.49 kB | 3.60 kB |
 
-The initial main bundle is 3.37 kB smaller; agent tools and their shared dependencies are deferred until the route needs them. Additional admin and hub tools also produce lazy chunks. Code splitting can slightly increase total JS due to loader overhead.
+Lazy loading reduces the main bundle by 3.37 kB and loads agent tools only when needed.
 
-For production evidence, run `npm run build`, capture its output, then run `npm run preview -- --port 4173 --strictPort`. Allow `http://localhost:4173` in backend `CLIENT_URL`. In browser DevTools Network, disable cache, select Slow 3G, refresh while logged out, then log in as the agent; capture the AgentPanel chunk appearing only as `/agent` opens. Screenshots must be captured separately; they are not included here.
+## Cache timing
 
-## Cache measurements — Task 5
+The hub list is cached with `node-cache` for 60 seconds. `X-Cache` shows `MISS` for a database read and `HIT` for a cached read. Updating a hub clears the cache.
 
-`node-cache` stores `hubs:all` for 60 seconds. GET sets `X-Cache: MISS` for MongoDB reads or `HIT` for cached reads. Updating a hub deletes the key, making the next GET a MISS with updated data.
-
-Actual automated Node-fetch timings against the running API on 2026-12-08 (milliseconds to response headers; **not Postman measurements**):
+These are actual automated Node-fetch measurements, **not Postman timings**:
 
 | Run | MISS (ms) | HIT (ms) |
 |---|---:|---:|
@@ -106,48 +82,36 @@ Actual automated Node-fetch timings against the running API on 2026-12-08 (milli
 | 3 | 2.4 | 0.8 |
 | Average | 2.4 | 0.9 |
 
-HIT responses averaged 0.9 ms versus 2.4 ms for MISS because cached reads avoid a MongoDB round trip.
+Cached requests were faster because they avoided a MongoDB round trip.
 
-For the required Postman measurements, log in as an agent, PATCH a hub to invalidate the cache, then GET hubs twice (MISS then HIT); repeat three times and toggle the hub a fourth time to restore its original state. Record Postman's six displayed times and averages as additional evidence.
+## Background notification
 
-## Asynchronous notification evidence — Task 5
+A shared custom EventEmitter sends a `parcel-booked` event after booking. Its listener simulates a two-second SMS notification, catches errors, and does not delay the API response.
 
-A custom `ParcelEvents extends EventEmitter` exports one shared instance. After saving a parcel, the controller emits `parcel-booked` with tracking ID, destination city and customer email. The separately registered listener awaits a two-second timer and catches errors; the API does not await it.
-
-Actual captured verification output:
+Actual console output:
 
 ```text
 [NOTIFY] start 2026-12-08T08:40:23.495Z - tracking=SP17967192234760454 city=Pune to=customer@swiftparcel.com
 [POST] [/api/v1/parcels] [201] [27.8 ms]
-BOOKING_RESPONSE 201 30.2 ms
 [NOTIFY] done  2026-12-08T08:40:25.504Z - SMS/email sent for SP17967192234760454
 ```
 
-The response completed before notification completion, demonstrating non-blocking timer-based background work.
+The API returned 201 before the notification finished.
 
-## Scaling analysis — three backend instances
+## Scaling to three instances
 
-Each instance has its own node-cache, so cache entries and invalidations diverge and other instances may serve stale hubs for up to 60 seconds; replace it with shared Redis caching and shared invalidation.
-In-process EventEmitter work only runs on the handling instance and is lost on a crash; replace it with a durable queue such as BullMQ/Redis or RabbitMQ and retry-capable workers.
-Keep API instances stateless: use JWT authentication, MongoDB for persistent records, Redis for shared cache state, and external queues for background jobs so any instance can handle a request.
+Each instance has its own cache, so an update on one instance can leave stale data on the others; use shared Redis caching instead.  
+In-process events can be lost when an instance crashes; use a durable queue such as BullMQ or RabbitMQ with separate workers and retries.  
+Keep API instances stateless by storing records in MongoDB, shared cache data in Redis, and background jobs in the queue.
 
-## Verification and error evidence
+## Testing and validation
 
-```powershell
-# In backend, while the API is running
-npm run smoke
-# In frontend
-npm run build
-```
+Run `npm run smoke` inside the backend while the server is running, and `npm run build` inside the frontend. All 48 API smoke checks and the production build passed.
 
-All 48 existing API smoke checks passed, including ownership, role restrictions, validation, charge calculation, status transitions, cache headers and invalidation. Admin-only endpoints were additionally checked for 403 on customer/agent access and 200 on admin access; browser flows and mobile navigation were also verified.
-
-Actual duplicate-email request (`POST /api/v1/auth/register` using seeded customer email) returns HTTP 409:
+Example: registering an existing email returns **409 Conflict** instead of a raw database error:
 
 ```json
 {"success":false,"message":"Email is already registered"}
 ```
 
-Mongoose ValidationError maps to 400 with a message list; duplicate key 11000 maps to 409; invalid ObjectId CastError maps to 400. Raw stacks and password hashes are not returned.
-
-Postman/Thunder Client testing and the requested screenshots remain manual submission evidence. See [backend requests](./backend/requests.http) for request examples and the application READMEs for further details.
+**Submission evidence still to add:** build-output screenshot, Slow 3G Network screenshot, Postman/Thunder Client endpoint tests, and three MISS/three HIT timings recorded in Postman.
