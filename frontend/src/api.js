@@ -1,5 +1,7 @@
-// Small fetch wrapper. All calls go to {VITE_API_URL}/api/v1/...
-const BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/$/, '');
+// Accept either the server origin or the full versioned API URL.
+const BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1')
+  .replace(/\/+$/, '')
+  .replace(/(?:\/api\/v1)?$/, '/api/v1');
 
 export async function api(path, { method = 'GET', token, body } = {}) {
   const headers = {};
@@ -8,7 +10,7 @@ export async function api(path, { method = 'GET', token, body } = {}) {
 
   let res;
   try {
-    res = await fetch(`${BASE}/api/v1${path}`, {
+    res = await fetch(`${BASE}${path}`, {
       method,
       headers,
       body: body ? JSON.stringify(body) : undefined,

@@ -1,0 +1,59 @@
+### Works with the VS Code "REST Client" extension. Run the login requests first and paste tokens below.
+@base = http://localhost:5000/api/v1
+
+### Health
+GET {{base}}/health
+
+### Register (role in body is ignored)
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{ "name": "Test User", "email": "test@example.com", "password": "secret12", "phone": "9876543210" }
+
+### Login (customer)
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "customer@swiftparcel.com", "password": "Customer@123" }
+
+### Login (agent)
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "agent@swiftparcel.com", "password": "Agent@123" }
+
+### Hubs (check the X-Cache response header)
+GET {{base}}/hubs
+
+### Toggle a hub (agent token, hub _id from the list above)
+PATCH {{base}}/hubs/PASTE_HUB_ID
+Authorization: Bearer PASTE_AGENT_TOKEN
+
+### Book a parcel (customer token)
+POST {{base}}/parcels
+Authorization: Bearer PASTE_CUSTOMER_TOKEN
+Content-Type: application/json
+
+{ "originHubId": "PASTE_HUB_ID", "destinationCity": "Mumbai", "weightKg": 2, "serviceType": "express" }
+
+### My parcels
+GET {{base}}/parcels/my
+Authorization: Bearer PASTE_CUSTOMER_TOKEN
+
+### Cancel (parcel _id or trackingId)
+PATCH {{base}}/parcels/PASTE_PARCEL_ID/cancel
+Authorization: Bearer PASTE_CUSTOMER_TOKEN
+
+### Advance status (agent) - body optional
+PATCH {{base}}/parcels/PASTE_PARCEL_ID/status
+Authorization: Bearer PASTE_AGENT_TOKEN
+Content-Type: application/json
+
+{ "status": "in-transit" }
+
+### Public tracking
+GET {{base}}/parcels/track/PASTE_TRACKING_ID
+
+### All parcels (agent/admin)
+GET {{base}}/parcels?status=booked
+Authorization: Bearer PASTE_AGENT_TOKEN
