@@ -32,6 +32,7 @@ export default function ParcelCard({
           {originHub && <p className="parcel-route">{originHub} to {destinationCity}</p>}
         </div>
         <span className="pill" style={{ background: style.bg, color: style.fg }}>
+          <span className="status-dot" />
           {status.replace(/-/g, ' ')}
         </span>
       </header>
@@ -39,7 +40,7 @@ export default function ParcelCard({
       {step >= 0 && (
         <ol className="rail" aria-label={`Progress: ${status.replace(/-/g, ' ')}`}>
           {FLOW.map((s, i) => (
-            <li key={s} className={i <= step ? 'done' : ''} title={s.replace(/-/g, ' ')} />
+            <li key={s} className={i <= step ? 'done' : ''} title={s.replace(/-/g, ' ')} aria-label={s.replace(/-/g, ' ')} aria-current={i === step ? 'step' : undefined} />
           ))}
         </ol>
       )}

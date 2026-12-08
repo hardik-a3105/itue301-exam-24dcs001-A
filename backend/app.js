@@ -32,6 +32,7 @@ app.get('/api/v1/health', (req, res) => res.status(200).json({ success: true, me
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/hubs', hubRoutes);
 app.use('/api/v1/parcels', parcelRoutes);
+app.use('/api/v1/admin', require('./routes/adminRoutes'));
 
 app.use(notFound);
 app.use(errorHandler);

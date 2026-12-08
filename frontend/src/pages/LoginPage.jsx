@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../api';
+import { roleHome } from '../utils/roleHome';
 
 export default function LoginPage() {
   const { token, role, login } = useAuth();
@@ -11,7 +12,7 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  if (token) return <Navigate to={role === 'agent' ? '/agent' : '/my-parcels'} replace />;
+  if (token) return <Navigate to={roleHome(role)} replace />;
 
   const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
   const isRegister = mode === 'register';
@@ -33,7 +34,7 @@ export default function LoginPage() {
       });
       const user = data?.customer || data?.user || data?.data?.customer || null;
       login(user, data?.token || data?.data?.token);
-      navigate(user?.role === 'agent' ? '/agent' : '/my-parcels', { replace: true });
+      navigate(roleHome(user?.role || data?.role), { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {

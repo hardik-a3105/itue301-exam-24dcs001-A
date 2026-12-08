@@ -9,6 +9,14 @@ import MyParcelsPage from './pages/MyParcelsPage';
 
 // Lazy-loaded: ends up in its own JS chunk, downloaded only when /agent is opened.
 const AgentPanel = lazy(() => import('./pages/AgentPanel'));
+const ManageParcels = lazy(() => import('./pages/ManageParcels'));
+const ManageHubs = lazy(() => import('./pages/ManageHubs'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
+const AdminUsers = lazy(() => import('./pages/AdminUsers'));
+
+function WorkspaceRoute({ role, children }) {
+  return <ProtectedRoute role={role}><Suspense fallback={<p className="page state-box" role="status">Loading workspace…</p>}>{children}</Suspense></ProtectedRoute>;
+}
 
 export default function App() {
   const { token } = useAuth();
@@ -22,7 +30,7 @@ export default function App() {
           <Route
             path="/book"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute role="customer">
                 <BookParcelPage />
               </ProtectedRoute>
             }
@@ -30,7 +38,7 @@ export default function App() {
           <Route
             path="/my-parcels"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute role="customer">
                 <MyParcelsPage />
               </ProtectedRoute>
             }
@@ -45,6 +53,11 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+          <Route path="/agent/hubs" element={<WorkspaceRoute role="agent"><ManageHubs /></WorkspaceRoute>} />
+          <Route path="/admin" element={<WorkspaceRoute role="admin"><AdminDashboard /></WorkspaceRoute>} />
+          <Route path="/admin/parcels" element={<WorkspaceRoute role="admin"><ManageParcels /></WorkspaceRoute>} />
+          <Route path="/admin/hubs" element={<WorkspaceRoute role="admin"><ManageHubs /></WorkspaceRoute>} />
+          <Route path="/admin/users" element={<WorkspaceRoute role="admin"><AdminUsers /></WorkspaceRoute>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
